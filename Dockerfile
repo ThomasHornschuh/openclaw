@@ -36,7 +36,9 @@ COPY --chown=node:node ui/package.json ./ui/package.json
 # Ensure pnpm sees workspace extension packages during install.
 # Without this, runtime plugins (e.g. Matrix) may fail with missing deps like
 # "Cannot find module @vector-im/matrix-bot-sdk".
-COPY --chown=node:node extensions/*/package.json ./extensions/
+#
+# We must preserve the workspace directory structure (e.g. extensions/matrix/package.json).
+COPY --chown=node:node extensions ./extensions
 
 COPY --chown=node:node patches ./patches
 COPY --chown=node:node scripts ./scripts
