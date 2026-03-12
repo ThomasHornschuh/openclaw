@@ -89,6 +89,17 @@ FROM build AS runtime-assets
 RUN CI=true pnpm prune --prod && \
     find dist -type f \( -name '*.d.ts' -o -name '*.d.mts' -o -name '*.d.cts' -o -name '*.map' \) -delete
 
+
+# Bake production deps for selected extensions into the image so runtime plugin loads
+# do not fail with missing npm modules (e.g. @vector-im/matrix-bot-sdk for Matrix).
+ARG OPENCLAW_EXTENSIONS
+RUN for ext in $OPENCLAW_EXTENSIONS; do \
+  if [ -f "extensions/$ext/package.json" ]; then \
+    echo "Installing prod deps for extension: $ext"; \
+    pnpm --filter "./extensions/$ext..." install --prod --frozen-lockfile --ignore-scripts; \
+  fi; \
+done
+
 # ── Runtime base images ─────────────────────────────────────────
 FROM ${OPENCLAW_NODE_BOOKWORM_IMAGE} AS base-default
 ARG OPENCLAW_NODE_BOOKWORM_DIGEST
